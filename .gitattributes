@@ -1,0 +1,19 @@
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+Dockerfile text eol=lf
+requirements.txt text eol=lf
+.dockerignore text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+
+# Binary assets must never be line-ending converted.
+*.pt binary
+*.npz binary
+*.png binary
+*.dat binary

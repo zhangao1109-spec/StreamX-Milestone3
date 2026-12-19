@@ -1,0 +1,5 @@
+services:
+  streamx:
+    build: .
+    ports:
+      - "127.0.0.1:${STREAMX_PORT:-8000}:8000"

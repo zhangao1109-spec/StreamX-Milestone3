@@ -1,0 +1,96 @@
+{
+  "model": "NeuMF",
+  "architecture": {
+    "n_users": 6040,
+    "n_items": 3706,
+    "gmf_dim": 16,
+    "mlp_dim": 64,
+    "mlp_layers": [
+      64,
+      32,
+      16,
+      8
+    ]
+  },
+  "training": {
+    "config": {
+      "lr": 0.0005,
+      "batch_size": 256,
+      "neg_ratio": 6,
+      "seed": 104,
+      "max_epochs": 20,
+      "patience": 3
+    },
+    "best_epoch": 4,
+    "epochs_run": 7,
+    "val_hr10": 0.72519,
+    "val_ndcg10": 0.44247,
+    "test_hr10": 0.71906,
+    "test_ndcg10": 0.43197,
+    "train_time_s": 360.4,
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.26428,
+        "val_hr10": 0.65347,
+        "val_ndcg10": 0.38556
+      },
+      {
+        "epoch": 2,
+        "loss": 0.22127,
+        "val_hr10": 0.70482,
+        "val_ndcg10": 0.41948
+      },
+      {
+        "epoch": 3,
+        "loss": 0.20584,
+        "val_hr10": 0.71715,
+        "val_ndcg10": 0.43209
+      },
+      {
+        "epoch": 4,
+        "loss": 0.19577,
+        "val_hr10": 0.72519,
+        "val_ndcg10": 0.44247
+      },
+      {
+        "epoch": 5,
+        "loss": 0.18855,
+        "val_hr10": 0.72433,
+        "val_ndcg10": 0.43975
+      },
+      {
+        "epoch": 6,
+        "loss": 0.18292,
+        "val_hr10": 0.72949,
+        "val_ndcg10": 0.44052
+      },
+      {
+        "epoch": 7,
+        "loss": 0.17794,
+        "val_hr10": 0.72519,
+        "val_ndcg10": 0.43151
+      }
+    ]
+  },
+  "counts": {
+    "train_interactions": 988129,
+    "train_positives": 568232,
+    "val_interactions": 6040,
+    "test_interactions": 6040,
+    "eval_users_val": 3486,
+    "eval_users_test": 3563,
+    "users": 6040,
+    "items": 3706
+  },
+  "evaluation_protocol": {
+    "description": "1 held-out positive + 99 sampled negatives, HR@10 and NDCG@10, fixed candidate seed",
+    "k": 10
+  },
+  "selection_note": "Hyper-parameters selected by the Milestone 2 design-of-experiments study (3 factors x 3 levels = 27 combinations x 5 seeds = 135 runs, manual tuning only, no automated search).",
+  "environment": {
+    "python": "3.8.20",
+    "torch": "2.4.1+cu118",
+    "device": "cuda:0"
+  }
+}

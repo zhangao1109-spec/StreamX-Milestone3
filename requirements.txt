@@ -1,0 +1,5 @@
+# StreamX runtime dependencies.
+# The web server uses only the Python standard library, so torch + numpy are
+# the entire runtime surface - nothing else is needed to run the UI.
+numpy==1.26.4
+torch==2.4.1

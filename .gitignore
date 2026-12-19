@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+*.log
+cache.npz
+~$*
+.DS_Store
+Thumbs.db
+/artifacts/*.npz
+*.tar
+*.tar.gz

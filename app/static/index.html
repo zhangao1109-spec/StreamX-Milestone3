@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StreamX · Movie Recommender</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div class="brand-text">
+      <h1>StreamX</h1>
+      <p>NeuMF movie recommender · MovieLens 1M</p>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="recommend">Recommendations</button>
+    <button class="tab" data-tab="search">Browse movies</button>
+    <button class="tab" data-tab="model">Model &amp; experiments</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================ RECOMMEND ============================ -->
+  <section class="panel active" id="tab-recommend">
+
+    <div class="hero" id="hero">
+      <div class="hero-poster" id="heroPoster"></div>
+      <div class="hero-body">
+        <span class="eyebrow">Top pick for this user</span>
+        <h2 id="heroTitle">—</h2>
+        <div class="hero-tags" id="heroTags"></div>
+        <div class="hero-stats">
+          <div class="match">
+            <span class="match-val" id="heroScore">—</span>
+            <span class="match-lbl">predicted relevance</span>
+          </div>
+          <div class="hero-meta" id="heroMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctl">
+        <label for="userInput">User</label>
+        <div class="input-row">
+          <input id="userInput" type="number" value="1" min="1" max="6040" />
+          <button id="randomBtn" class="ghost" title="Pick a random user">Random</button>
+        </div>
+        <span class="hint" id="userHint">—</span>
+      </div>
+      <div class="ctl">
+        <label for="topNSelect">Results</label>
+        <select id="topNSelect">
+          <option>5</option><option selected>10</option><option>15</option><option>20</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="seenSelect">Filter</label>
+        <select id="seenSelect">
+          <option value="0" selected>Unseen only</option>
+          <option value="1">Include seen</option>
+        </select>
+      </div>
+      <button id="goBtn" class="primary">Get recommendations</button>
+    </div>
+
+    <div class="cols">
+      <aside class="card">
+        <h3>User profile</h3>
+        <div id="profileBox" class="profile-empty">Loading…</div>
+      </aside>
+      <section class="card">
+        <h3>Rating history <span class="sub" id="historyCount"></span></h3>
+        <div id="historyBox" class="history-list"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>Recommended for you <span class="sub" id="recMeta"></span></h3>
+      <div id="recBox" class="poster-grid"></div>
+    </section>
+  </section>
+
+  <!-- ============================== SEARCH ============================== -->
+  <section class="panel" id="tab-search">
+    <div class="controls">
+      <div class="ctl grow">
+        <label for="searchInput">Search by title or genre</label>
+        <div class="input-row">
+          <input id="searchInput" type="text" placeholder="e.g. Toy Story, Comedy, Sci-Fi" />
+          <button id="searchBtn" class="primary">Search</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="similarCard" hidden>
+      <h3>More like this <span class="sub" id="similarMeta"></span></h3>
+      <div id="similarBox" class="poster-grid"></div>
+    </section>
+
+    <section class="card" id="resultsCard">
+      <h3>Results <span class="sub" id="searchMeta"></span></h3>
+      <div id="searchBox" class="poster-grid"></div>
+    </section>
+
+    <section class="card" id="popularCard">
+      <h3>Most rated movies <span class="sub">browse the catalogue</span></h3>
+      <div id="popularBox" class="poster-grid"></div>
+    </section>
+  </section>
+
+  <!-- ============================== MODEL =============================== -->
+  <section class="panel" id="tab-model">
+    <section class="card">
+      <h3>Model card</h3>
+      <div id="modelBox" class="model-card">Loading…</div>
+    </section>
+
+    <section class="card">
+      <h3>Milestone 2 — design of experiments</h3>
+      <p class="note">
+        Hyper-parameters were chosen by a manual design-of-experiments study:
+        3 factors × 3 levels = 27 combinations × 5 seeds = 135 training runs.
+        No automated hyper-parameter search was used.
+      </p>
+      <div class="figure-grid" id="figureGrid"></div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <span>StreamX · Deep Learning &amp; Software Engineering · Milestone 3</span>
+  <span id="healthBadge" class="badge">checking…</span>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
