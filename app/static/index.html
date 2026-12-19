@@ -9,18 +9,15 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"></span>
-    <div class="brand-text">
-      <h1>StreamX</h1>
-      <p>NeuMF movie recommender · MovieLens 1M</p>
-    </div>
-  </div>
+  <a class="brand" href="#recommend" aria-label="StreamX home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M4 5Q4 1 8 3L35 18Q38 20 35 22L8 37Q4 39 4 35V26L16 20L4 14Z"/><path fill="#101114" d="m3 8 22 12L3 32v-5l13-7L3 13Z"/></svg>Stream<span>X</span>
+  </a>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="recommend">Recommendations</button>
     <button class="tab" data-tab="search">Browse movies</button>
     <button class="tab" data-tab="model">Model &amp; experiments</button>
   </nav>
+  <button class="account" id="account" aria-label="Open profile and rating history"><span id="avatar">U1</span><span id="viewer">User 1</span><i data-icon="down"></i></button>
 </header>
 
 <main>
@@ -28,29 +25,27 @@
   <section class="panel active" id="tab-recommend">
 
     <div class="hero" id="hero">
-      <div class="hero-poster" id="heroPoster"></div>
+      <div id="heroArt" aria-hidden="true"></div>
       <div class="hero-body">
-        <span class="eyebrow">Top pick for this user</span>
-        <h2 id="heroTitle">—</h2>
-        <div class="hero-tags" id="heroTags"></div>
-        <div class="hero-stats">
-          <div class="match">
-            <span class="match-val" id="heroScore">—</span>
-            <span class="match-lbl">predicted relevance</span>
-          </div>
-          <div class="hero-meta" id="heroMeta"></div>
+        <span class="eyebrow"><i data-icon="spark"></i><span id="heroLabel">Top pick for you</span></span>
+        <h2 id="heroTitle" aria-live="polite">Loading picks…</h2>
+        <div class="hero-meta"><strong id="heroScore"></strong><span id="heroYear"></span><span id="heroTags"></span><span id="heroMeta"></span></div>
+        <div class="actions">
+          <button class="primary" id="moreBtn" disabled><i data-icon="layers"></i>More like this</button>
+          <button class="ghost" id="historyBtn"><i data-icon="history"></i>Rating history</button>
         </div>
       </div>
+      <div class="paging"><button id="prev" aria-label="Previous movie"><i data-icon="left"></i></button><span id="position"></span><button id="next" aria-label="Next movie"><i data-icon="right"></i></button></div>
     </div>
 
     <div class="controls">
       <div class="ctl">
-        <label for="userInput">User</label>
+        <label for="userInput">User ID</label>
         <div class="input-row">
-          <input id="userInput" type="number" value="1" min="1" max="6040" />
-          <button id="randomBtn" class="ghost" title="Pick a random user">Random</button>
+          <input id="userInput" aria-describedby="userHint" type="number" value="1" min="1" max="6040" />
+          <button id="randomBtn" class="ghost" title="Pick a random user"><i data-icon="shuffle"></i>Random</button>
         </div>
-        <span class="hint" id="userHint">—</span>
+
       </div>
       <div class="ctl">
         <label for="topNSelect">Results</label>
@@ -65,18 +60,7 @@
           <option value="1">Include seen</option>
         </select>
       </div>
-      <button id="goBtn" class="primary">Get recommendations</button>
-    </div>
-
-    <div class="cols">
-      <aside class="card">
-        <h3>User profile</h3>
-        <div id="profileBox" class="profile-empty">Loading…</div>
-      </aside>
-      <section class="card">
-        <h3>Rating history <span class="sub" id="historyCount"></span></h3>
-        <div id="historyBox" class="history-list"></div>
-      </section>
+      <button id="goBtn" class="primary"><i data-icon="spark"></i>Get recommendations</button>
     </div>
 
     <section class="card">
@@ -87,6 +71,7 @@
 
   <!-- ============================== SEARCH ============================== -->
   <section class="panel" id="tab-search">
+    <h2>Browse movies</h2>
     <div class="controls">
       <div class="ctl grow">
         <label for="searchInput">Search by title or genre</label>
@@ -132,12 +117,26 @@
   </section>
 </main>
 
+<dialog id="profileDialog" aria-label="User profile and rating history">
+  <button class="close" id="closeProfile" aria-label="Close">×</button>
+    <div class="cols">
+      <aside class="card">
+        <h3>User profile</h3>
+        <div id="profileBox" class="profile-empty">Loading…</div>
+      </aside>
+      <section class="card">
+        <h3>Rating history <span class="sub" id="historyCount"></span></h3>
+        <div id="historyBox" class="history-list"></div>
+      </section>
+    </div>
+
+</dialog>
 <footer>
   <span>StreamX · Deep Learning &amp; Software Engineering · Milestone 3</span>
   <span id="healthBadge" class="badge">checking…</span>
 </footer>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" role="status" class="toast" hidden></div>
 <script src="/static/app.js"></script>
 </body>
 </html>

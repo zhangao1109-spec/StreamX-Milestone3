@@ -1,6 +1,4 @@
-/* StreamX UI front-end. No external dependencies - works fully offline.
-   Movie posters are generated locally from a deterministic hue per title,
-   so there are no image assets to ship or fetch. */
+/* StreamX uses local illustrations and title-based fallback artwork. */
 (function () {
   "use strict";
 
@@ -52,77 +50,52 @@
     return "★".repeat(full) + "☆".repeat(5 - full);
   }
 
-  /* Deterministic 32-bit hash so a title always gets the same poster. */
-  function hash(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  const paths = {
+    spark: "M10 3Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1V7M16 4H22",
+    layers: "M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5",
+    history: "M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l3 2",
+    left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", down: "M5 9l7 7 7-7",
+    shuffle: "M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6",
+    model: "M4 20v-7m7 7V4m7 16V9"
+  };
+  function icon(key) {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+  }
+  document.querySelectorAll("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
+  document.querySelectorAll(".tab").forEach((el,i) => el.insertAdjacentHTML("afterbegin",icon(["spark","search","model"][i])));
+  const artIds = [318,953,899,2081,1196,364,593,34,1198,1947,2571];
+  function art(movie, large=false) {
+    if (large && movie.item_id === 318) return '<div class="spotlight"></div>';
+    let i = artIds.indexOf(movie.item_id);
+    if (i < 0 && large) i = 11;
+    if (i < 0) {
+      const hue = movie.item_id * 137.5 % 360;
+      return `<div class="print" style="--h:${hue}"><b>${esc(nameOf(movie).slice(0,1))}</b></div>`;
     }
-    return h >>> 0;
+    return `<div class="still" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*50}%"></div>`;
   }
-
-  /* Two-tone gradient built from the title hash. */
-  function posterArt(title) {
-    const h = hash(title);
-    const hue = h % 360;
-    const hue2 = (hue + 32 + ((h >> 8) % 46)) % 360;
-    const sat = 58 + ((h >> 4) % 20);
-    const lig = 38 + ((h >> 12) % 12);
-    return `linear-gradient(148deg, hsl(${hue} ${sat}% ${lig}%) 0%, hsl(${hue2} ${sat + 8}% ${Math.max(14, lig - 20)}%) 100%)`;
-  }
-
-  /* Up to three initials, skipping articles and using the part before a colon
-     so "Star Wars: Episode IV - A New Hope" becomes SW rather than SWE. */
-  function initials(title) {
-    const main = String(title).split(":")[0].replace(/\(.*?\)/g, "").trim();
-    const words = main
-      .replace(/^(the|a|an)\s+/i, "")
-      .split(/[\s,\-./&']+/)
-      .filter((w) => w.length > 1);
-    if (!words.length) return main.slice(0, 2).toUpperCase() || "??";
-    if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-    if (words.length === 2) return (words[0][0] + words[1][0]).toUpperCase();
-    return (words[0][0] + words[1][0] + words[2][0]).toUpperCase();
-  }
-
-  function genreTags(genres, max) {
-    const list = genres || [];
-    const shown = max ? list.slice(0, max) : list;
-    const extra = max && list.length > max ? list.length - max : 0;
-    return shown.map((g) => `<span class="tag">${esc(g)}</span>`).join("") +
-      (extra ? `<span class="tag">+${extra}</span>` : "");
-  }
-
-  function posterCard(m, opts) {
-    opts = opts || {};
-    const rank = opts.rank ? `<span class="rank">${opts.rank}</span>` : "";
-    const chip = opts.score != null
-      ? `<span class="score-chip">${opts.score.toFixed(3)}</span>` : "";
-    const pop = m.popularity != null ? `${m.popularity.toLocaleString()} ratings` : "";
-    const bucket = m.bucket ? `<span class="bucket ${esc(m.bucket)}">${esc(m.bucket)}</span>` : "";
-    const right = opts.rating != null
-      ? `<span class="stars">${stars(opts.rating)}</span>` : bucket;
-    return `
-      <article class="poster ${opts.clickable ? "clickable" : ""}"
-               ${opts.clickable ? `data-item="${m.item_id}"` : ""}>
-        <div class="poster-art" style="--poster-bg:${posterArt(m.title)}">
-          ${rank}${chip}
-          <span class="poster-initials">${esc(initials(m.title))}</span>
-        </div>
-        <div class="poster-body">
-          <div class="poster-title" title="${esc(m.title)}">${esc(m.title)}</div>
-          <div class="poster-tags">${genreTags(m.genres, 2)}</div>
-          <div class="poster-foot"><span>${pop}</span>${right}</div>
-        </div>
-      </article>`;
+  const nameOf = m => m.title.replace(/\s*\(\d{4}\)\s*$/, "").replace(/^(.+), (The|A|An)$/, "$2 $1");
+  const yearOf = m => m.title.match(/\((\d{4})\)\s*$/)?.[1] || "";
+  const match = score => (score*100).toFixed(1)+"%";
+  function posterCard(m, opts={}) {
+    const score = opts.score != null ? `<span class="score-chip" title="NeuMF ranking score: ${opts.score.toFixed(4)}">${match(opts.score)}</span>` : "";
+    const meta = [yearOf(m), ...(m.genres || []).slice(0,2)].filter(Boolean);
+    return `<button class="poster clickable" data-item="${m.item_id}" title="More like ${esc(m.title)}">
+      <span class="poster-art">${art(m)}${opts.rank ? `<span class="rank">#${opts.rank}</span>` : ""}${score}</span>
+      <span class="poster-title">${esc(nameOf(m))}</span>
+      <span class="poster-meta">${esc(meta.join(" · "))}</span>
+    </button>`;
   }
 
   // --------------------------------------------------------------- tabs
   function activateTab(name, updateHash) {
     if (!$(`tab-${name}`)) return;
-    document.querySelectorAll(".tab").forEach((b) =>
-      b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === name);
+      b.setAttribute("aria-pressed", String(b.dataset.tab === name));
+    });
+    window.scrollTo(0,0);
     document.querySelectorAll(".panel").forEach((p) =>
       p.classList.toggle("active", p.id === `tab-${name}`));
     if (updateHash !== false) {
@@ -142,12 +115,14 @@
   }
 
   // --------------------------------------------------------- recommend
+  let requestId = 0;
   async function loadRecommendations() {
-    const userId = parseInt($("userInput").value, 10);
-    if (!Number.isFinite(userId)) {
-      toast("Please enter a numeric user id");
+    const userId = Number($("userInput").value);
+    if (!Number.isInteger(userId) || userId<1 || userId>6040) {
+      toast("Enter a user ID from 1 to 6040");
       return;
     }
+    const id = ++requestId;
     const topN = $("topNSelect").value;
     const includeSeen = $("seenSelect").value === "1" ? "1" : "0";
 
@@ -160,11 +135,13 @@
         api(`/api/recommend?user_id=${userId}&top_n=${topN}&include_seen=${includeSeen}`),
         api(`/api/user/${userId}/history?limit=80`),
       ]);
+      if (id !== requestId) return;
       renderProfile(rec.profile, hist);
       renderHistory(hist);
       renderHero(rec);
       renderRecommendations(rec);
     } catch (err) {
+      if (id !== requestId) return;
       $("profileBox").innerHTML = `<div class="profile-empty">${esc(err.message)}</div>`;
       $("recBox").innerHTML = '<div class="empty">No recommendations.</div>';
       $("historyBox").innerHTML = '<div class="empty">—</div>';
@@ -173,22 +150,37 @@
     }
   }
 
-  function renderHero(rec) {
-    const top = rec.recommendations[0];
-    const hero = $("hero");
-    if (!top) { hero.hidden = true; return; }
-    hero.hidden = false;
-    hero.style.setProperty("--hero-bg", posterArt(top.title));
-    hero.dataset.initials = initials(top.title);
-    const poster = $("heroPoster");
-    poster.style.setProperty("--poster-bg", posterArt(top.title));
-    poster.dataset.initials = initials(top.title);
-    $("heroTitle").textContent = top.title;
-    $("heroTags").innerHTML = genreTags(top.genres);
-    $("heroScore").textContent = top.score.toFixed(3);
-    $("heroMeta").textContent =
-      `${top.popularity.toLocaleString()} ratings · ${top.bucket} of the catalogue`;
+  let picks = [], index = 0;
+  function showPick(n) {
+    if (!picks.length) return;
+    index = (n+picks.length)%picks.length;
+    const top = picks[index];
+    $("heroArt").innerHTML = art(top,true);
+    $("heroLabel").textContent = index ? "Recommendation #" + (index+1) : "Top pick for you";
+    $("heroTitle").textContent = nameOf(top);
+    $("heroTitle").classList.toggle("long",nameOf(top).length>32);
+    $("heroTags").textContent = top.genres.slice(0,3).join(" · ");
+    $("heroYear").textContent = yearOf(top);
+    $("heroScore").textContent = match(top.score)+" match";
+    $("heroScore").title = "NeuMF ranking score, not a probability";
+    $("heroMeta").textContent = top.popularity.toLocaleString()+" ratings";
+    $("position").textContent = (index+1)+" / "+picks.length;
+    $("moreBtn").disabled = false;
   }
+  function renderHero(rec) {
+    picks = rec.recommendations;
+    $("hero").hidden = !picks.length;
+    showPick(0);
+  }
+  $("prev").onclick = () => showPick(index-1);
+  $("next").onclick = () => showPick(index+1);
+  $("moreBtn").onclick = () => {
+    activateTab("search");
+    showSimilar(picks[index].item_id);
+  };
+  $("account").onclick = $("historyBtn").onclick = () => $("profileDialog").showModal();
+  $("closeProfile").onclick = () => $("profileDialog").close();
+  $("profileDialog").onclick = e => { if (e.target === $("profileDialog")) $("profileDialog").close(); };
 
   function renderProfile(p, hist) {
     const age = p.age_label || p.age_code || p.age;
@@ -210,7 +202,8 @@
         <div class="stat"><div class="v">${hist.total.toLocaleString()}</div><div class="k">Rated</div></div>
         <div class="stat"><div class="v">${p.liked.toLocaleString()}</div><div class="k">Liked</div></div>
       </div>`;
-    $("userHint").textContent = `Valid ids: 1 – ${overview ? overview.n_users : "6040"}`;
+    $("avatar").textContent = initialsOf;
+    $("viewer").textContent = "User "+p.user_id;
   }
 
   function renderHistory(hist) {
@@ -285,7 +278,7 @@
         .map((s) => posterCard(s, { rank: s.rank, clickable: true }))
         .join("");
       bindMovieClicks($("similarBox"));
-      $("similarCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("similarCard").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       toast(err.message);
     }
@@ -374,7 +367,7 @@
     });
 
     checkHealth();
-    loadOverview().then(loadRecommendations);
+    loadOverview();
     loadPopular();
     $("resultsCard").hidden = true;
 
@@ -389,13 +382,13 @@
     const u = params.get("user");
     if (u) {
       $("userInput").value = u;
-      loadRecommendations();
     }
     const n = params.get("top_n");
     if (n) {
       const sel = $("topNSelect");
       if ([...sel.options].some((o) => o.value === n)) sel.value = n;
     }
+    loadRecommendations();
   }
 
   document.addEventListener("DOMContentLoaded", init);
